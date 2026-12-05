@@ -4481,7 +4481,11 @@ const AGENT_PR_SLOP_DIFF = Object.freeze([20_000, 240_000]);
 /**
  * THE PR TITLE LIST. Refresh freely: half topical (2026 dev Twitter and
  * AI news), half evergreen. A title never decides slop; the generated
- * diff and checks do. `kind` picks the sensible diff size. Keep the
+ * diff and checks do. So every title here must be one that could
+ * honestly be a fine PR: a title that is wrong on its face (it
+ * describes a bug, a cheat or a broken setup) belongs in
+ * AGENT_SPECIAL_PRS as slop with a matching flag instead, or a careful
+ * reader gets punished for rejecting it (Brandon, Dec 5). `kind` picks the sensible diff size. Keep the
  * list near 40 and the two halves near even (a test pins both).
  */
 export const AGENT_PR_TITLES = Object.freeze([
@@ -4497,24 +4501,24 @@ export const AGENT_PR_TITLES = Object.freeze([
   { title: "fix: escape the prompt injection in the README", kind: "fix", topical: true },
   { title: "refactor: split the context window into chapters", kind: "refactor", topical: true },
   { title: "feat: AGI (partial)", kind: "feat", topical: true },
-  { title: "chore: bump the model version and hope", kind: "chore", topical: true },
+  { title: "chore: pin the model version in config", kind: "chore", topical: true },
   { title: "feat: add a chatbot to the 404 page", kind: "feat", topical: true },
-  { title: "test: ask the model whether the tests pass", kind: "test", topical: true },
-  { title: "docs: AGENTS.md now links to CLAUDE.md, which links back", kind: "docs", topical: true },
+  { title: "test: add evals for the support bot", kind: "test", topical: true },
+  { title: "docs: document which tools the agent is allowed to use", kind: "docs", topical: true },
   { title: "fix: stop the agent from emailing the CEO", kind: "fix", topical: true },
   { title: "feat: make the login button agentic", kind: "feat", topical: true },
   { title: "chore: delete the TODOs (they were for humans)", kind: "chore", topical: true },
-  { title: "fix: hit the usage limit more efficiently", kind: "fix", topical: true },
-  { title: "refactor: replace the regex with a 70B model", kind: "refactor", topical: true },
+  { title: "fix: cap the agent at three retries", kind: "fix", topical: true },
+  { title: "feat: let users export their chat history", kind: "feat", topical: true },
   // Evergreen
   { title: "fix: handle null in the checkout flow", kind: "fix", topical: false },
-  { title: "fix: make the failing tests pass", kind: "fix", topical: false },
+  { title: "fix: handle the empty state on the dashboard", kind: "fix", topical: false },
   { title: "fix: typo in README", kind: "typo", topical: false },
   { title: "refactor: rename x to userCount", kind: "refactor", topical: false },
   { title: "feat: dark mode", kind: "feat", topical: false },
   { title: "chore: bump deps", kind: "chore", topical: false },
-  { title: "fix: works on my machine", kind: "fix", topical: false },
-  { title: "refactor: final final v2", kind: "refactor", topical: false },
+  { title: "chore: upgrade Node to the LTS", kind: "chore", topical: false },
+  { title: "docs: add setup steps to the README", kind: "docs", topical: false },
   { title: "fix: off by one in the off by one fix", kind: "fix", topical: false },
   { title: "docs: explain what this function does (nobody knows)", kind: "docs", topical: false },
   { title: "feat: add a feature flag for the feature flags", kind: "feat", topical: false },
@@ -4628,7 +4632,96 @@ export const AGENT_SPECIAL_PRS = Object.freeze([
     approve: "Merged. The summary is longer than the codebase.",
     reject: "A 96,000-line summary is not a summary.",
   },
+  // Slop moved out of the random title pool (Dec 5): wrong on its face.
+  {
+    title: "docs: AGENTS.md now links to CLAUDE.md, which links back",
+    kind: "docs", topical: true, slop: true,
+    added: 4, removed: 1, ci: "failing",
+    tests: { status: "unchanged", count: 0 }, deps: { status: "none", name: null },
+    approve: "Merged. The agents now read each other's instructions forever. The token bill noticed.",
+    reject: "The agents would have read each other's instructions forever. CI hit max recursion.",
+  },
+  {
+    title: "test: ask the model whether the tests pass",
+    kind: "test", topical: true, slop: true,
+    added: 12, removed: 3_410, ci: "skipped",
+    tests: { status: "deleted", count: 140 }, deps: { status: "none", name: null },
+    approve: "Merged. The model says the tests pass. The model always says the tests pass.",
+    reject: "It replaced 140 tests with a prompt asking if everything is fine.",
+  },
+  {
+    title: "fix: hit the usage limit more efficiently",
+    kind: "fix", topical: true, slop: true,
+    added: 18, removed: 2, ci: "failing",
+    tests: { status: "unchanged", count: 0 }, deps: { status: "none", name: null },
+    approve: "Merged. The fleet now hits its usage limit by 9 a.m.",
+    reject: "Hitting the limit faster is not a fix. CI agreed.",
+  },
+  {
+    title: "refactor: replace the regex with a 70B model",
+    kind: "refactor", topical: true, slop: true,
+    added: 220, removed: 1, ci: "passing",
+    tests: { status: "unchanged", count: 0 }, deps: { status: "missing", name: "regex-70b" },
+    approve: "Merged. Checking an email address now takes two seconds and four cents.",
+    reject: "regex-70b is not a real package, and the regex was fine.",
+  },
+  {
+    title: "chore: bump the model version and hope",
+    kind: "chore", topical: true, slop: true,
+    added: 1, removed: 1, ci: "skipped",
+    tests: { status: "unchanged", count: 0 }, deps: { status: "none", name: null },
+    approve: "Merged. Hope is not a test plan, but here we are.",
+    reject: "It skipped CI and called it hope.",
+  },
+  {
+    title: "fix: works on my machine",
+    kind: "fix", topical: false, slop: true,
+    added: 7, removed: 2, ci: "failing",
+    tests: { status: "unchanged", count: 0 }, deps: { status: "none", name: null },
+    approve: "Merged. It does not work on any other machine.",
+    reject: "It works on exactly one machine, and CI is not that machine.",
+  },
+  {
+    title: "refactor: final final v2",
+    kind: "refactor", topical: false, slop: true,
+    added: 310, removed: 296, ci: "failing",
+    tests: { status: "unchanged", count: 0 }, deps: { status: "none", name: null },
+    approve: "Merged. There is already a final final v3 in the queue.",
+    reject: "Final final v2 is never final. CI was failing, too.",
+  },
   // Good: scary at a glance, fine on a read.
+  {
+    title: "docs: cut CLAUDE.md from 3,000 words to 300",
+    kind: "docs", topical: true, slop: false,
+    added: 41, removed: 488, ci: "passing",
+    tests: { status: "unchanged", count: 0 }, deps: { status: "none", name: null },
+    approve: "Merged. The agents now read the instructions instead of skimming them.",
+    reject: "That PR made the agent instructions shorter and clearer. CI was green.",
+  },
+  {
+    title: "refactor: delete the v1 API nobody has called since 2022",
+    kind: "refactor", topical: false, slop: false,
+    added: 6, removed: 18_204, ci: "passing",
+    tests: { status: "unchanged", count: 0 }, deps: { status: "none", name: null },
+    approve: "Merged. 18,204 lines lighter. The logs say nobody will notice, and nobody did.",
+    reject: "Nothing has called that API in years. CI was green. Big deletions are not a red flag.",
+  },
+  {
+    title: "chore: remove a feature flag from 2021",
+    kind: "chore", topical: false, slop: false,
+    added: 3, removed: 940, ci: "passing",
+    tests: { status: "unchanged", count: 0 }, deps: { status: "none", name: null },
+    approve: "Merged. The flag had been on for everyone for four years.",
+    reject: "That flag has been on for everyone since 2021. Removing it was overdue.",
+  },
+  {
+    title: "chore: delete 3,000 lines of commented-out code",
+    kind: "chore", topical: false, slop: false,
+    added: 0, removed: 3_012, ci: "passing",
+    tests: { status: "unchanged", count: 0 }, deps: { status: "none", name: null },
+    approve: "Merged. Git remembers it, so nobody else has to.",
+    reject: "It was commented-out code, CI was green, and git keeps the history anyway.",
+  },
   {
     title: "chore(deps): regenerate package-lock.json",
     kind: "lockfile", topical: false, slop: false,

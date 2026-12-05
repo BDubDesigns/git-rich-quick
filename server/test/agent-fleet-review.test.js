@@ -448,8 +448,8 @@ test("approve and reject: payouts, debt, the good catch bonus, the HR complaint"
 
 // --- Special PRs ---
 
-test("special PRs: about 15 hand-written ones, half topical, no dashes, every kind known, custom messages", () => {
-  assert.ok(AGENT_SPECIAL_PRS.length >= 13 && AGENT_SPECIAL_PRS.length <= 17, `${AGENT_SPECIAL_PRS.length}`);
+test("special PRs: about two dozen hand-written ones, half topical, no dashes, every kind known, custom messages", () => {
+  assert.ok(AGENT_SPECIAL_PRS.length >= 20 && AGENT_SPECIAL_PRS.length <= 30, `${AGENT_SPECIAL_PRS.length}`);
   const titles = new Set([...AGENT_SPECIAL_PRS.map((s) => s.title), ...AGENT_PR_TITLES.map((t) => t.title)]);
   assert.equal(titles.size, AGENT_SPECIAL_PRS.length + AGENT_PR_TITLES.length, "no title is shared");
   const topical = AGENT_SPECIAL_PRS.filter((s) => s.topical).length;
@@ -1015,4 +1015,23 @@ test("end to end: hiring, approving, catching slop, commits and sprints save wit
   assert.equal(sale.status, 200);
   const after = (await sale.json()).state;
   assert.deepEqual(after.agentFleet, zeroAgentFleetState(stored.agentFleet.mails));
+});
+
+test("titles that are wrong on their face are slop specials, never in the random pool (Brandon, Dec 5)", () => {
+  const wrongOnItsFace = [
+    "docs: AGENTS.md now links to CLAUDE.md, which links back",
+    "test: ask the model whether the tests pass",
+    "fix: hit the usage limit more efficiently",
+    "refactor: replace the regex with a 70B model",
+    "chore: bump the model version and hope",
+    "fix: works on my machine",
+    "refactor: final final v2",
+  ];
+  const pool = new Set(AGENT_PR_TITLES.map((t) => t.title));
+  for (const title of wrongOnItsFace) {
+    assert.ok(!pool.has(title), `not in the random pool: ${title}`);
+    const special = AGENT_SPECIAL_PRS.find((s) => s.title === title);
+    assert.ok(special && special.slop, `a slop special: ${title}`);
+  }
+  assert.ok(!pool.has("fix: make the failing tests pass"), "covered by the special that deletes the tests");
 });
